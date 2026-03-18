@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="description" content="DespertadorApp — Aplicación de despertador minimalista con modo oscuro" />
+  <meta name="theme-color" content="#0D0D0D" />
+  <title>DespertadorApp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Global White Noise Timer -->
+    <div id="global-wn-timer" class="global-wn-timer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+        <path d="M3 12h4l3-8 5 16 3-8h3" />
+      </svg>
+      <span>Ruido blanco · <span id="wn-countdown-text">00:00</span></span>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- PANTALLA 1: Lista de Alarmas               -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section id="alarm-list" class="screen active">
+      <header class="app-header">
+        <div class="header-tabs">
+          <div class="header-tab active" data-target="alarm-list">
+            <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="12" cy="13" r="8"/>
+              <path d="M12 9v4l2.5 2.5"/>
+              <path d="M5.5 4.5L3 2"/>
+              <path d="M18.5 4.5L21 2"/>
+            </svg>
+            <h1>Alarma</h1>
+          </div>
+          <div class="header-tab" data-target="white-noise">
+            <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M3 12h4l3-8 5 16 3-8h3" />
+            </svg>
+            <h1>Ruido blanco</h1>
+          </div>
+        </div>
+      </header>
+
+      <div id="alarms-container" class="alarms-container">
+        <!-- Alarm items rendered here by JS -->
+      </div>
+
+      <!-- Estado vacío -->
+      <div id="empty-state" class="empty-state">
+        <div class="empty-icon">
+          <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="40" cy="44" r="28"/>
+            <path d="M40 28v16l10 10"/>
+            <path d="M18 16L8 8"/>
+            <path d="M62 16l10-8"/>
+          </svg>
+        </div>
+        <p class="empty-title">Sin alarmas</p>
+        <p class="empty-subtitle">Crea tu primera alarma para comenzar</p>
+      </div>
+
+      <!-- FAB -->
+      <button id="fab-add" class="fab" aria-label="Nueva alarma">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+      </button>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- PANTALLA 2: Formulario de Alarma           -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section id="alarm-form" class="screen">
+      <header class="form-header">
+        <div style="display: flex; gap: 4px; align-items: center;">
+          <button id="btn-delete" class="header-btn" style="display: none; padding: 4px; color: var(--destructive);" title="Eliminar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+          </button>
+          <button id="btn-cancel" class="header-btn" style="padding: 8px 4px;">Cancelar</button>
+        </div>
+        <input type="text" id="alarm-label" class="header-label-input" placeholder="Nombre de la alarma" maxlength="30" />
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <button id="btn-save" class="header-btn accent" disabled>Guardar</button>
+        </div>
+      </header>
+
+      <div class="form-body">
+        <!-- Time Picker y Etiqueta -->
+        <div class="form-section" style="display: flex; flex-direction: column; align-items: center;">
+          <div class="time-picker" id="time-picker">
+            <div class="time-col">
+              <button class="time-arrow up" data-target="hours" data-dir="up">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 15 12 9 18 15"/></svg>
+              </button>
+              <input type="number" class="time-display" id="hour-display" value="07" min="0" max="23" />
+              <button class="time-arrow down" data-target="hours" data-dir="down">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+            </div>
+            <div class="time-separator">:</div>
+            <div class="time-col">
+              <button class="time-arrow up" data-target="minutes" data-dir="up">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 15 12 9 18 15"/></svg>
+              </button>
+              <input type="number" class="time-display" id="minute-display" value="00" min="0" max="59" />
+              <button class="time-arrow down" data-target="minutes" data-dir="down">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Días de la semana -->
+        <div class="form-section">
+          <label class="form-label" style="text-align: center;">Días de la semana</label>
+          <div class="day-chips" id="day-chips">
+            <button class="day-chip" data-day="MON">L</button>
+            <button class="day-chip" data-day="TUE">M</button>
+            <button class="day-chip" data-day="WED">X</button>
+            <button class="day-chip" data-day="THU">J</button>
+            <button class="day-chip" data-day="FRI">V</button>
+            <button class="day-chip" data-day="SAT">S</button>
+            <button class="day-chip" data-day="SUN">D</button>
+          </div>
+          <div class="quick-select">
+            <button class="quick-btn" id="btn-tomorrow">Mañana</button>
+            <button class="quick-btn" id="btn-weekdays">Laborables</button>
+            <button class="quick-btn" id="btn-alldays">Todos los días</button>
+          </div>
+        </div>
+
+        <!-- Tono de alarma -->
+        <div class="form-section">
+          <label class="form-label">Tono de alarma</label>
+          <div class="tone-selector" id="tone-selector">
+            <div class="tone-options">
+              <button class="tone-option selected" data-tone="gentle">
+                <span class="tone-icon">🔔</span>
+                <span class="tone-name">Suave</span>
+              </button>
+              <button class="tone-option" data-tone="digital">
+                <span class="tone-icon">📟</span>
+                <span class="tone-name">Digital</span>
+              </button>
+              <button class="tone-option" data-tone="melody">
+                <span class="tone-icon">🎵</span>
+                <span class="tone-name">Melodía</span>
+              </button>
+            </div>
+            <button class="preview-btn" id="btn-preview">
+              <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>Preview</span>
+            </button>
+          </div>
+        </div>
+
+
+        <!-- YouTube -->
+        <div class="form-section">
+          <div class="section-header-row">
+            <label class="form-label">Vídeo de YouTube</label>
+            <label class="toggle-container">
+              <input type="checkbox" id="youtube-toggle" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="youtube-field" id="youtube-field">
+            <input type="url" id="youtube-url" class="text-input" placeholder="https://youtube.com/watch?v=..." disabled />
+            <p class="field-hint" id="youtube-error"></p>
+          </div>
+        </div>
+
+        <!-- Posponer / Intervalo -->
+        <div class="form-section">
+          <label class="form-label">Posponer / Intervalo de repetición</label>
+          <p class="field-hint-info">Tiempo entre cada repetición de la alarma: <span id="snooze-display" style="font-weight: 600; color: var(--accent);">5 min</span></p>
+
+          <div class="snooze-selector" style="margin-top: 10px; transition: opacity 0.2s;" id="snooze-buttons-container">
+            <button class="snooze-option" data-snooze="1">1 min</button>
+            <button class="snooze-option" data-snooze="3">3 min</button>
+            <button class="snooze-option selected" data-snooze="5">5 min</button>
+            <button class="snooze-option" data-snooze="10">10 min</button>
+            <button class="snooze-option" data-snooze="15">15 min</button>
+          </div>
+
+          <div style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px;">
+            <div class="section-header-row" style="margin-bottom: 12px;">
+              <label class="form-label" style="text-transform: none; margin-bottom: 0;">Tiempo personalizado</label>
+              <label class="toggle-container">
+                <input type="checkbox" id="custom-snooze-toggle" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            
+            <div class="slider-container" id="snooze-slider-wrapper" style="opacity: 0.3; pointer-events: none; transition: opacity 0.2s;">
+              <input type="range" id="snooze-slider" min="1" max="60" value="5" class="styled-slider" />
+              <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-tertiary); margin-top: 8px;">
+                <span>1 min</span>
+                <span>60 min</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Número de repeticiones -->
+        <div class="form-section">
+          <label class="form-label">Número de repeticiones</label>
+          <p class="field-hint-info">Veces que volverá a sonar antes de apagarse sola.</p>
+          <div class="snooze-selector" style="margin-top: 10px;" id="repeat-options">
+            <button class="repeat-option" data-repeats="1">1 vez</button>
+            <button class="repeat-option selected" data-repeats="3">3 veces</button>
+            <button class="repeat-option" data-repeats="5">5 veces</button>
+            <button class="repeat-option" data-repeats="10">10 veces</button>
+          </div>
+        </div>
+
+        <!-- Repeticiones infinitas -->
+        <div class="form-section">
+          <div class="section-header-row">
+            <label class="form-label">Repeticiones infinitas</label>
+            <label class="toggle-container">
+              <input type="checkbox" id="indefinite-toggle" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <p class="field-hint-info">Sonará repetidamente hasta desactivarse manualmente.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- PANTALLA 3: Alarma Sonando                 -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section id="alarm-ringing" class="screen">
+      <div class="ringing-content">
+        <div class="ringing-pulse"></div>
+        <div class="ringing-time" id="ringing-time">07:30</div>
+        <div class="ringing-date" id="ringing-date">Lunes, 17 marzo</div>
+        <div class="ringing-label" id="ringing-label"></div>
+
+        <div class="youtube-player-container" id="youtube-player-container" style="display:none;">
+          <div id="youtube-player"></div>
+        </div>
+
+        <div class="ringing-actions">
+          <button class="ringing-btn snooze-btn" id="btn-snooze">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16v6H4z" opacity=".3"/>
+              <path d="M4 4l16 6"/>
+              <path d="M4 10l16-6"/>
+              <text x="8" y="20" font-size="10" fill="currentColor" stroke="none" font-weight="bold">ZZ</text>
+            </svg>
+            <span id="snooze-text">Posponer 5 min</span>
+          </button>
+          <button class="ringing-btn stop-btn" id="btn-stop">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="4" width="16" height="16" rx="2"/>
+            </svg>
+            <span>Apagar</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Modal de confirmación -->
+    <div id="confirm-modal" class="modal-overlay" style="display: none;">
+      <div class="modal">
+        <p class="modal-text" id="modal-text">¿Eliminar esta alarma?</p>
+        <div class="modal-actions">
+          <button class="modal-btn cancel" id="modal-cancel">Cancelar</button>
+          <button class="modal-btn confirm" id="modal-confirm">Eliminar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- PANTALLA 4: Ruido Blanco                   -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section id="white-noise" class="screen">
+      <header class="app-header">
+        <div class="header-tabs">
+          <div class="header-tab" data-target="alarm-list">
+            <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="12" cy="13" r="8"/>
+              <path d="M12 9v4l2.5 2.5"/>
+              <path d="M5.5 4.5L3 2"/>
+              <path d="M18.5 4.5L21 2"/>
+            </svg>
+            <h1>Alarma</h1>
+          </div>
+          <div class="header-tab active" data-target="white-noise">
+            <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M3 12h4l3-8 5 16 3-8h3" />
+            </svg>
+            <h1>Ruido blanco</h1>
+          </div>
+        </div>
+      </header>
+      
+      <div class="wn-content">
+        <div class="wn-timer-box">
+          <h2>Duración del ruido</h2>
+          <div class="time-picker" id="wn-time-picker">
+            <div class="time-col">
+              <button class="time-arrow up" data-target="wn-hours" data-dir="up">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 15 12 9 18 15"/></svg>
+              </button>
+              <input type="number" class="time-display" id="wn-hour-display" value="00" min="0" max="23" />
+              <button class="time-arrow down" data-target="wn-hours" data-dir="down">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+            </div>
+            <div class="time-separator" style="font-size: 1.5rem; align-self: center; color: var(--text-secondary);">h</div>
+            <div class="time-col">
+              <button class="time-arrow up" data-target="wn-minutes" data-dir="up">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 15 12 9 18 15"/></svg>
+              </button>
+              <input type="number" class="time-display" id="wn-min-display" value="30" min="0" max="59" />
+              <button class="time-arrow down" data-target="wn-minutes" data-dir="down">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+            </div>
+            <div class="time-separator" style="font-size: 1.5rem; align-self: center; color: var(--text-secondary);">min</div>
+          </div>
+          <p class="field-hint-info" style="margin-top:20px; text-align:center;">Elige 00h 00min para reproducir de forma infinita.</p>
+        </div>
+        
+        <div class="wn-volume-box" style="width: 100%; max-width: 300px; margin-bottom: 40px; text-align: center;">
+          <h2 style="font-size: 1rem; font-weight: 500; color: var(--text-secondary); margin-bottom: 20px;">Volumen: <span id="wn-volume-display" style="color: var(--accent); font-weight: 600;">50%</span></h2>
+          <input type="range" id="wn-volume-slider" min="0" max="100" value="50" class="styled-slider" />
+        </div>
+        
+        <div class="wn-controls">
+          <button id="btn-wn-toggle" class="wn-play-btn">
+            <svg id="wn-icon-play" viewBox="0 0 24 24" fill="currentColor" style="display:block;"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <svg id="wn-icon-stop" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            <span id="wn-play-text">Reproducir</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
